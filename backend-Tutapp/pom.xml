@@ -113,6 +113,13 @@
             <version>5.1.0</version>
         </dependency>
 
+        <!-- Tests dans le navigateur -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
