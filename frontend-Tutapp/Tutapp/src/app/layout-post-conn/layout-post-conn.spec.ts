@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { LayoutPostConn } from './layout-post-conn';
 
@@ -9,6 +10,7 @@ describe('LayoutPostConn', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LayoutPostConn],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LayoutPostConn);

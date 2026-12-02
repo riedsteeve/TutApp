@@ -1,4 +1,4 @@
-<div class="relative h-190 sm:p-10">
+<div class="relative min-h-screen sm:p-10">
   <button
     routerLink="/"
     class="absolute top-10 left-10 flex cursor-pointer items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-white transition-colors hover:bg-violet-500"
@@ -6,4 +6,55 @@
     <span class="material-symbols-outlined">arrow_back</span>
     Retour
   </button>
+
+  <div class="flex min-h-[calc(100vh-5rem)] items-center justify-center">
+    <div class="w-full sm:w-4/6 lg:w-2/5">
+      <div
+        class="w-full rounded-2xl border-2 border-violet-500 bg-violet-900 px-6 py-4 shadow-2xl inset-shadow-sm inset-shadow-black-500/50"
+      >
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="email" class="text-white">Email</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="example@gmail.com"
+              class="rounded-lg border border-violet-400 bg-violet-800 px-4 py-2 text-white outline-none placeholder:text-violet-300 focus:border-violet-300"
+            >
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="password" class="text-white">Mot de passe</label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Votre mot de passe"
+              class="rounded-lg border border-violet-400 bg-violet-800 px-4 py-2 text-white outline-none placeholder:text-violet-300 focus:border-violet-300"
+            >
+          </div>
+
+          @if (erreur()) {
+            <p role="alert" class="text-sm text-red-300">{{ erreur() }}</p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="loginForm.invalid || isLoading()"
+            class="mt-2 cursor-pointer rounded-lg bg-violet-500 px-4 py-2 font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ isLoading() ? 'Connexion en cours...' : 'Se connecter' }}
+          </button>
+
+          <p class="text-center text-sm text-violet-200">
+            Pas encore de compte ?
+            <a routerLink="/CreateAccount" class="font-semibold text-white underline">Créer un compte</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
