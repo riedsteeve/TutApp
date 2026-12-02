@@ -80,11 +80,26 @@
               >
           </div>
 
-          <button type="submit" [disabled]="createAccountForm.invalid || isLoading()"
+          @if (createAccountForm.controls.mdp.touched && createAccountForm.controls.mdp.invalid) {
+            <p class="text-sm text-red-300">Le mot de passe doit contenir entre 8 et 72 caractères.</p>
+          }
+          @if (createAccountForm.controls.confirmMdp.touched && createAccountForm.hasError('mdpDifferents')) {
+            <p class="text-sm text-red-300">Les mots de passe ne sont pas identiques.</p>
+          }
+          @if (erreur()) {
+            <p role="alert" class="text-sm text-red-300">{{ erreur() }}</p>
+          }
+
+          <button id="create-account-btn" type="submit" [disabled]="createAccountForm.invalid || isLoading()"
           class="mt-2 rounded-lg bg-violet-500 px-4 py-2 font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             {{ isLoading() ? 'Création de compte en cours...' : 'Créer mon compte' }}
           </button>
+
+          <p class="text-center text-sm text-violet-200">
+            Déjà un compte ?
+            <a routerLink="/login" class="font-semibold text-white underline">Se connecter</a>
+          </p>
       </form>
     </div>
   </div>

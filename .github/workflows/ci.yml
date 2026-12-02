@@ -1,0 +1,39 @@
+name: CI pour Tutapp
+on:
+  push:
+    branches: [main]
+
+jobs:
+  back:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: test
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: lalalalal234576867987986hgshfghsbfhe
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: mvn test -Dtest='!TestLoginPage,!TestCreateAccountPage'
+        working-directory: backend-Tutapp
+
+  front:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci && npm test
+        working-directory: frontend-Tutapp/Tutapp

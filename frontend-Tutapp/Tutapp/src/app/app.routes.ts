@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './auth/auth.guard';
 import { Home } from './home/home';
 import { UserCreateAccount } from './user-create-account/user-create-account';
 import { UserConnexion } from './user-connexion/user-connexion';
@@ -16,15 +17,18 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: UserConnexion
+    component: UserConnexion,
+    canActivate: [guestGuard]
   },
   {
     path: 'CreateAccount',
-    component: UserCreateAccount
+    component: UserCreateAccount,
+    canActivate: [guestGuard]
   },
   {
     path: '',
     component: LayoutPostConn,
+    canActivate: [authGuard],
     children: [
       {
         path: 'acceuil',

@@ -20,11 +20,15 @@ public class User {
     private String id;
     private String nom;
     private String prenom;
+    @Column(unique = true)
     private String email;
     private String mdp;
     private String username;
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean isDeleted = false;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'USER'")
+    private Role role = Role.USER;
     private OffsetDateTime created_At;
     private OffsetDateTime updated_At;
 }
