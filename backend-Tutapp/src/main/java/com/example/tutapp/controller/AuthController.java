@@ -1,8 +1,8 @@
 package com.example.tutapp.controller;
 
-import com.example.tutapp.model.User;
 import com.example.tutapp.security.JwtUtil;
-import jakarta.validation.constraints.Email;
+import com.example.tutapp.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,9 +31,9 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDTO request){
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request){
         //On vériefie que le User existe
-        var UserExiste = userRepository.findByEmail(request.getEmail());
+        var UserExiste = userRepository.findByEmail(UserService.normaliserEmail(request.getEmail()));
 
         if(UserExiste.isEmpty()){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou mot de passe incorrecte");
@@ -51,7 +51,7 @@ public class AuthController {
         }
 
         //On génère ensuite le token
-        String token = jwtUtil.generateToken(request.getEmail());
+        String token = jwtUtil.generateToken(utilisateur.getId());
         return ResponseEntity.ok(Map.of("token", token));
     }
 }

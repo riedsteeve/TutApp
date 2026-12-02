@@ -1,17 +1,17 @@
 package com.example.tutapp.controller;
 
-import com.example.tutapp.model.User;
 import com.example.tutapp.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.example.tutapp.DTO.userDTO;
 
 import java.util.List;
-import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 
 @RestController
@@ -25,7 +25,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<userDTO.ResponseUser> create(@RequestBody userDTO.CreateUser user) {
+    public ResponseEntity<userDTO.ResponseUser> create(@Valid @RequestBody userDTO.CreateUser user) {
         userDTO.ResponseUser response = userService.createUser(user);
         return new  ResponseEntity<>(response, HttpStatus.CREATED);
     }
@@ -37,33 +37,48 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<userDTO.ResponseUser> getUserById(@RequestParam("id") String id) {
-        userDTO.ResponseUser response = userService.getUserById(id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<?> getUserById(@RequestParam("id") String id, Authentication auth) {
+        //L'email n'est visible que par l'admin et le propriétaire du compte
+        if (id.equals(auth.getName()) || estAdmin(auth)) {
+            return ResponseEntity.ok(userService.getUserById(id));
+        }
+        return ResponseEntity.ok(userService.getPublicUserById(id));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<userDTO.ResponseUser> getMe(Authentication auth) {
+        return ResponseEntity.ok(userService.getUserById(auth.getName()));
     }
     
     
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateUser(@RequestParam("id") String id, @RequestBody userDTO.CreateUser updateUser){
-        try{
-        userDTO.ResponseUser response = userService.updateUser(id, updateUser);
-
-        return ResponseEntity.ok(response);
-        }
-        catch(RuntimeException ex){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-        }
+    public ResponseEntity<?> updateUser(@PathVariable("id") String id, @Valid @RequestBody userDTO.UpdateUser updateUser, Authentication auth){
+        verifierProprietaire(id, auth);
+        return ResponseEntity.ok(userService.updateUser(id, updateUser));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@RequestParam("id") String id) {
+    public ResponseEntity<?> deleteUser(@PathVariable("id") String id, Authentication auth) {
+        verifierProprietaire(id, auth);
         boolean estSupprime = userService.DeleteUser(id);
 
         if(!estSupprime){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Suppression impossible: Utilisateur non trouvé");
         }
 
-        return ResponseEntity.ok("Ustilisateur supprimé avec succès");
+        return ResponseEntity.ok("Utilisateur supprimé avec succès");
+    }
+
+    private boolean estAdmin(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
+    //Un utilisateur ne peut modifier ou supprimer que son propre compte
+    private void verifierProprietaire(String id, Authentication auth) {
+        if (!id.equals(auth.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous ne pouvez agir que sur votre propre compte");
+        }
     }
 }
